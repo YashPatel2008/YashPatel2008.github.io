@@ -276,9 +276,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <h3>JuventusAI</h3>
           <p class="kind">Autonomous AI trading agent · solo</p>
           <span class="win">24th / 3,600+ · Top 10 Builder</span>
-          <p>A 1-minute quant engine that paper-trades with sub-second latency. Gemini acts as a signal and risk-veto agent, but deterministic guardrails decide what reaches the market. Optuna tuning cut max drawdown across an SPY, NVDA, GLD and XLF portfolio.</p>
+          <p>Indicators and candlestick patterns roll up into one confluence score. An LLM can veto a trade but never open one, and hard-coded risk limits size every order. It paper-trades with sub-second latency, and Optuna tuning cut max drawdown across an SPY, NVDA, GLD and XLF portfolio.</p>
           <ul><li>Python</li><li>Alpaca API</li><li>Gemini GenAI SDK</li><li>Optuna</li><li>Pandas</li></ul>
-          <div class="links"><a href="https://github.com/YashPatel2008/CandleStickTradingBot">Code</a></div>
+          <div class="links"><a href="https://github.com/YashPatel2008/JuventusAITradingBot">Code</a></div>
         </article>
 
         <article class="pc">
@@ -314,10 +314,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <article class="pc">
           <div class="idx tl" aria-hidden="true"><b>10</b><span>♣</span></div>
           <div class="idx br" aria-hidden="true"><b>10</b><span>♣</span></div>
-          <h3>Password Vault</h3>
+          <h3>Password History Tracker</h3>
           <p class="kind">MLH hackathon · Sept 2026</p>
-          <p>An encrypted credential vault with salted hashing and password history. It blocks weak or reused passwords as you type by scoring entropy, character diversity and dictionary patterns.</p>
-          <ul><li>Node.js</li><li>MongoDB Atlas</li><li>Crypto</li></ul>
+          <p>Accounts with bcrypt-hashed passwords and JWT sessions. It keeps a password history and rejects any new password that is too close to an old one, measured by edit distance.</p>
+          <ul><li>Node.js</li><li>Express</li><li>MongoDB Atlas</li><li>bcrypt</li><li>JWT</li></ul>
           <div class="links" data-repo="password"></div>
         </article>
 
@@ -443,7 +443,7 @@ const CONFIG = {
   linkedin: "https://www.linkedin.com/in/yash-patel-182a8b327/",
   resume: "Yash-Patel-Resume.pdf",
   repos: {              // optional repo URLs for projects without one
-    formai: "", ecommerce: "", password: ""
+    formai: "https://github.com/YashPatel2008/FormAI", ecommerce: "", password: "https://github.com/YashPatel2008/PasswordHistoryTracker"
   }
 };
 
