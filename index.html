@@ -187,7 +187,7 @@ button{font:inherit;color:inherit}
       <div id="seats"></div>
     </div>
     <div class="tfoot">
-      <span class="counter" aria-live="polite"><b id="seenCount">0</b> / 7 cards seen</span>
+      <span class="counter" aria-live="polite"><b id="seenCount">0</b> / <span id="seenTotal">6</span> cards seen</span>
       <button class="chipbtn" id="chipBtn"><span class="chip" aria-hidden="true"></span>Like the table? Toss a chip</button>
       <span class="pot" id="potTxt" aria-live="polite"></span>
     </div>
@@ -289,21 +289,22 @@ const SUIT={"♠":"spades","♥":"hearts","♦":"diamonds","♣":"clubs"};
 
 const SECTIONS=[
  {rank:"A",suit:"♠",label:"About",title:"About me",sub:"CS + BBA · University of Waterloo · 2026 – 2031",html:`
-  <p>I'm a first-year student in Waterloo's <b>Computer Science and Business Administration</b> double degree. I like problems where engineering and money meet: trading systems, fintech, and applied AI that has to be right, not just impressive.</p>
-  <p>Minecraft got me into code in grade 4 and I haven't stopped building since. Before university I founded a non-profit, <b>Food For Doctors</b>, which raised money for medical equipment at Cambridge Memorial Hospital. I also founded my high school's CS Club, Model UN and Debate Club, competed at DECA Provincials, and finished the IB Diploma.</p>
+  <p>I'm a first-year student in Waterloo's <b>Computer Science and Business Administration</b> double degree. I like building software where engineering meets money: trading systems, fintech, and applied AI that has to be right, not just impressive.</p>
+  <p>Most of what I build starts with a question I can't stop thinking about. Can an LLM trade without being trusted with the money? Can code hear where two songs line up? Can a webcam spot bad form before it causes an injury? Those questions became JuventusAI, AI DJ and FormAI.</p>
+  <p>Off the keyboard I do sleight-of-hand card magic, which is where this site's theme comes from. Magic and engineering have more in common than you'd think: the hours nobody sees are what make the result look effortless.</p>
   <p>I'm looking for <b>Summer 2027</b> internships in <b>software engineering, machine learning or quantitative trading</b>.</p>
   <span class="pill">Waterloo, ON</span><span class="pill">Python · TypeScript · React</span><span class="pill">Open to Summer 2027</span>`},
  {rank:"K",suit:"♥",label:"Experience",title:"Experience",sub:"Where people depended on my code",html:`
   <div class="job"><div class="muted">Oct 2026 – now</div><div><h3>Software Developer · Waterloo Rocketry</h3><ul>
    <li>Building the team's new launch app, part of the Orion ground-support stack, in <b>TypeScript</b> for rocket launch operations.</li>
    <li>Contributing to the TypeScript and <b>Go</b> codebase through pull requests and code review during its monorepo migration.</li></ul></div></div>
-  <div class="job"><div class="muted">2026 – now</div><div><h3>Senior Lead · FinTech Club at Waterloo</h3><ul><li>Helping lead Waterloo's student community at the intersection of finance and technology.</li></ul></div></div>
+  <div class="job"><div class="muted">2026 – now</div><div><h3>Senior Lead · FinTech Club at Waterloo</h3><ul><li>Helping run Waterloo's student community for people building at the intersection of finance and software.</li></ul></div></div>
   <div class="job"><div class="muted">Jun – Sep 2024</div><div><h3>AI Development Intern · SEH Computer Systems</h3><ul>
    <li>Cut salary-report processing effort by <b>95%</b> with a Python NLP pipeline that turns PDFs into Excel.</li>
    <li>Cut response times by <b>80%</b> by leading an email-urgency system that alerts staff through the Microsoft Teams API.</li>
    <li>Automated expense logging with a Python and OpenCV OCR system that writes receipts to a ledger.</li>
    <li>Set the AI roadmap by benchmarking <b>100+</b> platforms against the company's workflow needs.</li></ul></div></div>
-  <div class="job"><div class="muted">High school</div><div><h3>Team Lead · Flights of Fancy</h3><ul><li>Led student developers building interactive games that teach literary devices to children in four countries.</li></ul></div></div>`},
+`},
  {rank:"Q",suit:"♦",label:"Projects",title:"The hand I'm holding",sub:"♦ markets · ♠ AI/ML · ♣ web",html:`<div class="grid2">
   <div class="pcard"><span class="s red">A♦</span><h3>JuventusAI</h3><span class="pill win">24th / 3,600+ · Top 10 Builder</span>
    <p>A solo hackathon trading bot. Indicators and candlestick patterns roll up into one confluence score. An LLM (Gemma 4 31B) can veto a trade but never open one, and hard-coded risk limits size every order. Optuna tuning cut max drawdown across an SPY, NVDA, GLD and XLF portfolio.</p>
@@ -329,15 +330,9 @@ const SECTIONS=[
   <div><h3>AI and data</h3><p class="muted">Pandas, NumPy, SciPy, TensorFlow, OpenCV, MediaPipe, Optuna, Librosa, Gemini AI Studio</p></div>
   <div><h3>Web</h3><p class="muted">React, Node.js, Express, MongoDB Atlas, Flask, jQuery, Bootstrap</p></div>
   <div><h3>Markets</h3><p class="muted">Alpaca Trading API, backtesting, hyperparameter search, risk guardrails</p></div>
-  <div><h3>Everyday</h3><p class="muted">Git, GitHub Actions, pytest, macOS, zsh, Unity</p></div>
-  <div><h3>Business</h3><p class="muted">BU 111, ECON 101, DECA Provincials, live consulting cases</p></div></div>`},
- {rank:"9",suit:"♥",label:"A trick",title:"Let me read your mind",sub:"A real card trick. Play along honestly.",trick:true},
- {rank:"10",suit:"♠",label:"Interests",title:"Off the table",sub:"What I do away from a keyboard",html:`<div class="grid2">
-  <div class="pcard"><span class="s">♠</span><h3>Card magic</h3><p>Sleight of hand got me through IB exams. It teaches you that the practice nobody sees is what makes the reveal look easy.</p></div>
-  <div class="pcard"><span class="s">♣</span><h3>Poker</h3><p>I study pre-flop ranges and played the Ellipsis Labs university challenge. Like trading, it's about good decisions under uncertainty.</p></div>
-  <div class="pcard"><span class="s red">♦</span><h3>Badminton</h3><p>Varsity captain, 5th at CWOSSA 2025 and a WCSSAA semi-finalist, after four years at Cambridge Badminton Club.</p></div>
-  <div class="pcard"><span class="s red">♥</span><h3>Music</h3><p>I play guitar and make mashups that blend Western pop with Bollywood and Punjabi tracks, which is how AI DJ started.</p></div></div>`},
- {rank:"8",suit:"♦",label:"Contact",title:"Your move",sub:"If you're hiring for Summer 2027, I'd love to talk.",html:`<div class="contact">
+  <div><h3>Tooling</h3><p class="muted">Git, GitHub Actions, pytest, REST APIs, Unity, macOS and zsh</p></div></div>`},
+ {rank:"10",suit:"♥",label:"A trick",title:"Let me read your mind",sub:"A real card trick. Play along honestly.",trick:true},
+ {rank:"9",suit:"♦",label:"Contact",title:"Your move",sub:"If you're hiring for Summer 2027, I'd love to talk.",html:`<div class="contact">
   <a class="big" href="mailto:${EMAIL}">Email <span>${EMAIL}</span></a>
   <a class="big" href="${LI}" target="_blank" rel="noopener">LinkedIn <span>yash-patel-182a8b327</span></a>
   <a class="big" href="${GH}" target="_blank" rel="noopener">GitHub <span>@YashPatel2008</span></a>
@@ -385,7 +380,7 @@ const table=document.getElementById("table"),seatsEl=document.getElementById("se
 
 /* table seats */
 const seenSet=new Set();
-try{JSON.parse(localStorage.getItem("yp-seen")||"[]").forEach(i=>seenSet.add(i))}catch(e){}
+try{JSON.parse(localStorage.getItem("yp-seen")||"[]").forEach(i=>{if(i>=0&&i<SECTIONS.length)seenSet.add(i)})}catch(e){}
 SECTIONS.forEach((s,i)=>{const b=document.createElement("button");b.className="seat"+(seenSet.has(i)?" seen":"");
  b.setAttribute("aria-label",`${s.label}: the ${s.rank} of ${SUIT[s.suit]}`);
  b.innerHTML=`<span class="mini ${R(s.suit)?"red":""}" style="--d:${-i*.55}s"><b>${s.rank}</b><i>${s.suit}</i></span><span class="lbl">${s.label}</span>`;
@@ -393,7 +388,7 @@ SECTIONS.forEach((s,i)=>{const b=document.createElement("button");b.className="s
 function layout(){const w=table.clientWidth,rad=w*0.4;[...seatsEl.children].forEach((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/SECTIONS.length;
  b.style.left=(w/2+Math.cos(a)*rad)+"px";b.style.top=(w/2+Math.sin(a)*rad)+"px";});}
 const tableObs=new ResizeObserver(layout);tableObs.observe(table);layout();
-document.getElementById("seenCount").textContent=seenSet.size;
+document.getElementById("seenCount").textContent=seenSet.size;document.getElementById("seenTotal").textContent=SECTIONS.length;
 
 const nav=document.getElementById("topnav");SECTIONS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.label;b.onclick=()=>open(i);nav.appendChild(b);});
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>open(+b.dataset.open));
