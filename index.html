@@ -11,437 +11,465 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='8' y='2' width='48' height='60' rx='7' fill='%23F6F2E8'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%2317141C'>♠</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE  confident, playful, a high-roller room after midnight
-   IDEA   the site is a card table; each section is a card you're dealt
-   PICTURE a felt table with seven cards in a ring around a spinning signature card
-   COLOUR velvet plum-black, Bellagio-blue felt, walnut + brass rail, ivory cards, chip accents
-   TYPE   Unbounded for display, Manrope for reading, Bodoni Moda for card indices */
+/* VOICE   a high-roller room after midnight; confident, a little theatrical
+   IDEA    the site is a magician's table: a real 3D deck you can pick from, explode and deal
+   PICTURE a WebGL deck of cards that fans, scatters and becomes a rotating ring of projects
+   COLOUR  velvet plum-black, Bellagio-blue felt glow, brass, ivory cards, red pips
+   TYPE    Unbounded for huge display, Manrope for reading, Bodoni Moda for card indices */
 :root{
-  --velvet:#0D0B14; --velvet-2:#171320; --velvet-3:#221C2E;
-  --felt:#1E5A7A; --felt-deep:#0D2B3E; --rail:#2C1A12; --brass:#D9AE5C; --brass-soft:#E9CF97;
-  --ivory:#F6F2E8; --ivory-2:#ECE6D6; --ink:#17141C; --ink-soft:#5B5466;
-  --red:#D3263B; --blue:#2F6BE0; --green:#22A06B; --mist:#B7BFD3; --mist-2:#8790A8;
+  --velvet:#0D0B14; --velvet-2:#171320; --felt:#1E5A7A; --brass:#D9AE5C; --brass-2:#E9CF97;
+  --ivory:#F6F2E8; --ink:#17141C; --ink-soft:#5B5466; --red:#D3263B; --mist:#B7BFD3; --mist-2:#8790A8;
   --disp:"Unbounded",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif; --idx:"Bodoni Moda",Didot,Georgia,serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{color-scheme:dark}
+html{color-scheme:dark;scroll-behavior:smooth}
 body{margin:0;background:var(--velvet);color:var(--ivory);font:16px/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.room{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(60% 50% at 70% 0%, rgba(217,174,92,.16), transparent 70%),
-    radial-gradient(50% 60% at 10% 100%, rgba(47,107,224,.12), transparent 70%),
-    linear-gradient(180deg,var(--velvet) 0%, #120E1B 100%)}
-.suits{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.suits i{position:absolute;bottom:-60px;font-style:normal;color:var(--mist);opacity:.07;animation:rise linear infinite}
-@keyframes rise{to{transform:translateY(-120vh) rotate(260deg)}}
-.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--brass);pointer-events:none;z-index:90;box-shadow:0 0 10px var(--brass)}
+a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:4px;border-radius:6px}
+::selection{background:var(--brass);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(42% 46% at 72% 52%, rgba(30,90,122,.55), transparent 70%),
+  radial-gradient(50% 40% at 50% 0%, rgba(217,174,92,.10), transparent 70%)}
+.grain{position:fixed;inset:-50%;z-index:2;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+main,header,footer{position:relative;z-index:3}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(4vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(246,242,232,.2);background:rgba(13,11,20,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ivory);font:700 15px var(--body);text-decoration:none;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.btn:hover{border-color:var(--ivory)}
+.btn.gold{background:var(--brass);border-color:var(--brass);color:#1d1508}
+.btn.gold:hover{background:var(--brass-2)}
+.red{color:var(--red)}
 </style>
 </head>
 <body>
-<div class="room" aria-hidden="true"></div>
-<div class="suits" id="suits" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
+<!-- ============ PRELOADER ============ -->
 <style>
-.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 40%,#1a1526,var(--velvet));transition:opacity .6s, visibility .6s}
-.intro.gone{opacity:0;visibility:hidden}
-.intro-in{text-align:center;padding:24px;width:100%}
-.intro h1{font:800 clamp(28px,5vw,54px)/1.05 var(--disp);margin:0;letter-spacing:-.01em;text-wrap:balance}
-.intro p{color:var(--mist);margin:12px auto 0;max-width:44ch}
-.fan{position:relative;height:340px;margin:18px auto 0;max-width:720px;perspective:1600px}
-.fan .card{position:absolute;left:50%;bottom:56px;transform-origin:50% 140%;--w:140px;--h:196px}
-.intro .row{display:flex;gap:10px;justify-content:center;margin-top:6px;min-height:46px}
-.intro .msg{font:600 18px var(--body);color:var(--brass);min-height:30px;margin-top:4px}
+.pre{position:fixed;inset:0;z-index:200;background:var(--velvet);display:flex;flex-direction:column;justify-content:flex-end;padding:max(4vw,18px);transition:transform 1s cubic-bezier(.76,0,.24,1)}
+.pre.done{transform:translateY(-100%)}
+.pre .n{font:900 clamp(90px,22vw,320px)/.8 var(--disp);letter-spacing:-.04em;color:var(--ivory)}
+.pre .n span{color:var(--brass)}
+.pre p{margin:0 0 18px;color:var(--mist);font:600 15px var(--body)}
+.pre .bar{height:2px;background:rgba(246,242,232,.12);margin-top:22px;overflow:hidden}
+.pre .bar i{display:block;height:100%;width:0;background:var(--brass)}
 </style>
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-  <div class="intro-in">
-    <h1 id="introTitle">Before you meet me, pick a card.</h1>
-    <p>Any card. I'll wait.</p>
-    <div class="fan" id="fan" role="group" aria-label="A fanned deck. Pick any card."></div>
-    <div class="msg" id="introMsg" aria-live="polite"></div>
-    <div class="row" id="introRow"><button class="btn ghost" id="skip">Skip the trick</button></div>
-  </div>
+<div class="pre" id="pre" aria-hidden="true">
+  <p>Shuffling the deck…</p>
+  <div class="n"><b id="preN">0</b><span>%</span></div>
+  <div class="bar"><i id="preBar"></i></div>
 </div>
 
+<!-- ============ CURSOR ============ -->
 <style>
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(246,242,232,.18);background:rgba(246,242,232,.04);color:var(--ivory);font:700 14px var(--body);text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
-.btn:hover{border-color:rgba(246,242,232,.4);background:rgba(246,242,232,.08)}
-.btn.gold{background:var(--brass);border-color:var(--brass);color:#1d1508}
-.btn.gold:hover{background:var(--brass-soft)}
-.card{--w:120px;--h:168px;width:var(--w);height:var(--h);margin-left:calc(var(--w)/-2);border:0;padding:0;background:none;cursor:pointer;transform:rotate(var(--rot,0deg)) translateY(var(--lift,0));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.card .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
-.card.up .in{transform:rotateY(180deg)}
-.face,.back{position:absolute;inset:0;border-radius:11px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 14px 30px -12px rgba(0,0,0,.7),0 1px 0 rgba(0,0,0,.3)}
-.back{background:
-  radial-gradient(circle at 50% 50%, var(--brass) 0 9%, transparent 10%),
-  repeating-linear-gradient(45deg, rgba(246,242,232,.13) 0 1px, transparent 1px 8px),
-  repeating-linear-gradient(-45deg, rgba(246,242,232,.13) 0 1px, transparent 1px 8px),
-  linear-gradient(160deg,#24326B,#141B3D);border:6px solid var(--ivory)}
-.back::after{content:"";position:absolute;inset:5px;border:1px solid rgba(217,174,92,.7);border-radius:5px}
-.face{background:var(--ivory);color:var(--ink);transform:rotateY(180deg);font-family:var(--idx);overflow:hidden}
-.ix{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.9;font-weight:700}
-.ix b{font-size:26px}.ix span{font-size:18px}
-.ix.tl{top:8px;left:9px}.ix.br{bottom:8px;right:9px;transform:rotate(180deg)}
-.face .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.face .mid b{font-size:52px;line-height:1;display:block}
-.face .mid small{display:block;font:700 10px/1.3 var(--body);color:var(--ink-soft);margin-top:6px}
-.red{color:var(--red)}
-.card.chosen .face{box-shadow:0 0 0 2px var(--brass),0 0 40px rgba(217,174,92,.45),0 24px 40px -12px rgba(0,0,0,.7)}
-@media (max-width:640px){.card{--w:88px;--h:124px}.ix b{font-size:19px}.ix span{font-size:14px}.face .mid b{font-size:36px}.face .mid small{font-size:8px}.fan{height:250px}.fan .card{bottom:40px;--w:88px;--h:124px}}
+.cur{position:fixed;left:0;top:0;z-index:150;pointer-events:none;display:none}
+.cur .dot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--brass)}
+.cur .ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid rgba(217,174,92,.7);display:grid;place-items:center;font:800 10px var(--disp);letter-spacing:.08em;color:var(--ink);transition:width .3s,height .3s,margin .3s,background .3s,border-color .3s}
+.cur.big .ring{width:86px;height:86px;margin:-43px 0 0 -43px;background:var(--brass);border-color:var(--brass)}
+@media (hover:hover) and (pointer:fine){.cur{display:block}body.has-cur,body.has-cur a,body.has-cur button{cursor:none}}
 </style>
+<div class="cur" id="cur" aria-hidden="true"><div class="ring" id="curRing"></div><div class="dot" id="curDot"></div></div>
 
+<!-- ============ NAV ============ -->
 <style>
-.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(13,11,20,.72);border-bottom:1px solid rgba(246,242,232,.07)}
-.top .w{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);height:66px;display:flex;align-items:center;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 17px var(--disp);letter-spacing:.02em}
-.logo i{display:grid;place-items:center;width:28px;height:38px;border-radius:5px;background:var(--ivory);color:var(--ink);font:700 18px var(--idx);font-style:normal;transform:rotate(-8deg);box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
-.top nav button{background:none;border:0;color:var(--mist);font:600 14px var(--body);padding:8px 10px;border-radius:8px;cursor:pointer}
-.top nav button:hover{color:var(--ivory);background:rgba(246,242,232,.06)}
-@media (max-width:1020px){.top nav{display:none}.top .btn{margin-left:auto}}
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:transform .4s,background .4s}
+.nav.solid{background:rgba(13,11,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav.hide{transform:translateY(-100%)}
+.nav .wrap{height:72px;display:flex;align-items:center;gap:22px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 16px var(--disp);letter-spacing:.02em}
+.logo i{display:grid;place-items:center;width:28px;height:38px;border-radius:5px;background:var(--ivory);color:var(--ink);font:700 18px var(--idx);font-style:normal;transform:rotate(-8deg);transition:transform .4s}
+.logo:hover i{transform:rotate(8deg) scale(1.08)}
+.nav nav{margin-left:auto;display:flex;gap:4px}
+.nav nav a{text-decoration:none;color:var(--mist);font:600 14px var(--body);padding:10px 12px;border-radius:8px;position:relative}
+.nav nav a:hover{color:var(--ivory)}
+@media (max-width:820px){.nav nav{display:none}.nav .btn{margin-left:auto}}
 </style>
-<header class="top">
-  <div class="w">
-    <a class="logo" href="#" aria-label="Yash Patel, home"><i aria-hidden="true">Y</i>YASH PATEL</a>
-    <nav aria-label="Sections" id="topnav"></nav>
-    <a class="btn gold" href="Yash-Patel-Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Yash Patel, back to top"><i aria-hidden="true">Y</i>YASH PATEL</a>
+    <nav aria-label="Sections"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#trick">A trick</a><a href="#contact">Contact</a></nav>
+    <a class="btn gold mag" href="Yash-Patel-Resume.pdf" target="_blank" rel="noopener" data-cur="CV">Résumé</a>
   </div>
 </header>
 
+<main id="top">
+<!-- ============ HERO ============ -->
 <style>
-.stage{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:calc(100vh - 66px)}
-@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr);min-height:0}.table{margin-top:36px}}
-.hero .tag{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);color:var(--brass);background:rgba(217,174,92,.1);border:1px solid rgba(217,174,92,.3);padding:6px 12px;border-radius:999px}
-.hero .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(34,160,107,.2);flex:none}
-.hero h1{font:800 clamp(38px,5.4vw,68px)/1.02 var(--disp);letter-spacing:-.02em;margin:18px 0 18px;text-wrap:balance}
-.hero h1 span{display:block;font:500 clamp(16px,1.6vw,19px)/1.45 var(--body);color:var(--mist);letter-spacing:0;margin-top:16px}
-.hero p.lede{color:var(--mist);max-width:52ch;margin:0 0 22px;font-size:16px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.fact{background:var(--velvet-2);border:1px solid rgba(246,242,232,.07);border-radius:14px;padding:14px}
-.fact b{display:block;font:800 22px var(--disp);color:var(--ivory)}
-.fact span{font-size:13px;color:var(--mist-2);line-height:1.35;display:block;margin-top:4px}
-@media (max-width:520px){.facts{gap:8px}.fact{padding:10px}.fact b{font-size:18px}.fact span{font-size:11.5px}}
-.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:110px 0 60px}
+.hero .wrap{width:100%}
+.tag{display:inline-flex;align-items:center;gap:10px;font:700 13px var(--body);color:var(--brass);border:1px solid rgba(217,174,92,.35);background:rgba(217,174,92,.08);padding:7px 14px;border-radius:999px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#22A06B;box-shadow:0 0 0 4px rgba(34,160,107,.22);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(34,160,107,0)}}
+.big{font:900 clamp(64px,12.5vw,200px)/.84 var(--disp);letter-spacing:-.045em;margin:26px 0 0;text-transform:uppercase}
+.big .ln{display:block;overflow:hidden;padding-bottom:.04em}
+.big .ln span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
+.ready .big .ln span{transform:none}
+.big .ln:nth-child(2) span{transition-delay:.08s;-webkit-text-stroke:2px var(--ivory);color:transparent}
+.hero .sub{max-width:34ch;font:500 clamp(17px,1.6vw,20px)/1.5 var(--body);color:var(--mist);margin:28px 0 30px;opacity:0;transform:translateY(16px);transition:opacity .9s .4s,transform .9s .4s}
+.ready .hero .sub,.ready .hero .ctas,.ready .pick{opacity:1;transform:none}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;opacity:0;transform:translateY(16px);transition:opacity .9s .55s,transform .9s .55s}
+.pick{position:absolute;right:max(4vw,18px);bottom:44px;text-align:right;opacity:0;transition:opacity .9s .8s;max-width:300px}
+.pick b{display:block;font:800 13px var(--disp);letter-spacing:.06em;color:var(--brass)}
+.pick span{font-size:14px;color:var(--mist)}
+.pick button{margin-top:10px}
+.scrollhint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font:700 11px var(--disp);letter-spacing:.2em;color:var(--mist-2);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollhint i{width:1px;height:44px;background:linear-gradient(var(--brass),transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:820px){.hero{align-items:flex-start;padding-top:100px}.pick{left:0;right:0;text-align:center;bottom:14px;max-width:none;padding:0 18px}.pick #pickS{display:none}.pick button{display:none}.scrollhint{display:none}.hero .sub{margin:18px 0 20px;font-size:16px}.big{margin-top:18px}}
 </style>
-<main>
-<section class="stage" aria-label="Introduction">
-  <div class="hero">
+<section class="hero" aria-label="Introduction">
+  <div class="wrap">
     <span class="tag">Seeking Summer 2027 internships in SWE, ML and quant</span>
-    <h1>Yash Patel<span>CS + BBA Double Degree at the University of Waterloo. I build trading agents, audio engines and computer-vision tools.</span></h1>
-    <div class="facts">
-      <div class="fact"><b>24th</b><span>of 3,600+ in the Alpaca AI Trading Agents Hackathon, solo</span></div>
-      <div class="fact"><b>95%</b><span>less manual work from the NLP pipeline I built as an intern</span></div>
-      <div class="fact"><b>88%</b><span>pose-detection accuracy in FormAI, in real time</span></div>
-    </div>
-    <p class="lede">I'm a Software Developer on Waterloo Rocketry's launch app and a Senior Lead at the FinTech Club. Deal yourself a card from the table to see the rest.</p>
+    <h1 class="big"><span class="ln"><span>Yash</span></span><span class="ln"><span>Patel</span></span></h1>
+    <p class="sub">CS + BBA at the University of Waterloo. I build software where engineering meets money: trading agents, audio engines and computer-vision tools.</p>
     <div class="ctas">
-      <button class="btn gold" data-open="0">Deal me in</button>
-      <a class="btn" href="https://github.com/YashPatel2008" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" href="https://www.linkedin.com/in/yash-patel-182a8b327/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn gold mag" href="#work" data-cur="GO">See my work</a>
+      <a class="btn mag" href="https://github.com/YashPatel2008" target="_blank" rel="noopener" data-cur="GIT">GitHub</a>
+      <a class="btn mag" href="https://www.linkedin.com/in/yash-patel-182a8b327/" target="_blank" rel="noopener" data-cur="IN">LinkedIn</a>
     </div>
   </div>
+  <div class="pick" id="pick" aria-live="polite">
+    <b id="pickT">PICK A CARD, ANY CARD</b>
+    <span id="pickS">Any card from the deck. Click one.</span><br>
+    <button class="btn" id="pickBtn" data-cur="PICK">Pick one for me</button>
+  </div>
+  <div class="scrollhint" aria-hidden="true">SCROLL<i></i></div>
+</section>
 
+<!-- ============ STATEMENT ============ -->
 <style>
-.table{position:relative;aspect-ratio:1/1;width:100%;max-width:620px;margin:0 auto}
-.felt{position:absolute;inset:9%;border-radius:50%;
-  background:radial-gradient(circle at 50% 40%, #2A7398 0%, var(--felt) 38%, var(--felt-deep) 100%);
-  box-shadow:0 0 0 14px var(--rail),0 0 0 16px var(--brass),0 0 0 22px #1c110b,0 40px 80px -20px rgba(0,0,0,.8), inset 0 0 80px rgba(0,0,0,.45)}
-.felt::before{content:"";position:absolute;inset:17%;border-radius:50%;border:1.5px dashed rgba(246,242,232,.18)}
-.felt::after{content:"PICK ANY CARD";position:absolute;left:0;right:0;bottom:24%;text-align:center;font:700 10px var(--disp);letter-spacing:.3em;color:rgba(246,242,232,.28)}
-.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer}
-.seat .mini{width:clamp(50px,8.4vw,72px);aspect-ratio:5/7;border-radius:8px;background:var(--ivory);color:var(--ink);position:relative;font-family:var(--idx);box-shadow:0 10px 22px -8px rgba(0,0,0,.8);animation:bob 4s ease-in-out infinite;animation-delay:var(--d);transition:box-shadow .25s}
-.seat .mini.red{color:var(--red)}
-.seat .mini b{position:absolute;top:5px;left:7px;font-size:clamp(14px,2vw,19px);line-height:1}
-.seat .mini i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:clamp(22px,3.4vw,32px)}
-.seat:hover .mini,.seat:focus-visible .mini{animation-play-state:paused;box-shadow:0 0 0 2px var(--brass),0 0 28px rgba(217,174,92,.55),0 16px 26px -8px rgba(0,0,0,.8)}
-.seat.seen .mini::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--brass);box-shadow:0 0 10px var(--brass)}
-.seat .lbl{font:700 12px var(--body);background:rgba(13,11,20,.85);border:1px solid rgba(246,242,232,.14);padding:4px 10px;border-radius:999px;white-space:nowrap}
-@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
-.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(78px,13vw,112px);aspect-ratio:5/7;perspective:800px}
-.spin{position:absolute;inset:0;transform-style:preserve-3d;animation:spin 9s linear infinite}
-.spin>div{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.spin .f{background:var(--ivory);color:var(--ink);font-family:var(--idx);box-shadow:0 0 0 2px var(--brass),0 0 40px rgba(217,174,92,.35)}
-.spin .f .ix b{font-size:clamp(16px,2.4vw,22px)}.spin .f .ix span{font-size:clamp(12px,1.8vw,16px)}
-.spin .f .c{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,5.4vw,48px)}
-.spin .b{transform:rotateY(180deg);border:5px solid var(--ivory);background:repeating-linear-gradient(45deg, rgba(246,242,232,.14) 0 1px, transparent 1px 7px),repeating-linear-gradient(-45deg, rgba(246,242,232,.14) 0 1px, transparent 1px 7px),linear-gradient(160deg,#24326B,#141B3D)}
-@keyframes spin{to{transform:rotateY(360deg)}}
-.tfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;max-width:620px;margin:14px auto 0}
-.counter{font:700 13px var(--disp);color:var(--mist-2)}
-.counter b{color:var(--brass)}
-.chipbtn{display:flex;align-items:center;gap:10px;background:var(--velvet-2);border:1px solid rgba(246,242,232,.14);border-radius:999px;padding:5px 16px 5px 5px;cursor:pointer;font:700 13px var(--body);min-height:44px}
-.chipbtn:hover{border-color:rgba(246,242,232,.35)}
-.chip{width:32px;height:32px;border-radius:50%;background:var(--red);border:4px dashed rgba(246,242,232,.85);box-shadow:0 0 0 2px var(--red),0 4px 8px rgba(0,0,0,.5);flex:none}
-.pot{font:600 12px var(--body);color:var(--mist);width:100%;text-align:right;min-height:18px}
+.statement{padding:22vh 0 18vh}
+.statement p{font:700 clamp(28px,4.2vw,64px)/1.12 var(--disp);letter-spacing:-.02em;margin:0;max-width:20ch}
+.statement .w{opacity:.14;transition:opacity .25s}
+.statement .w.on{opacity:1}
+.statement .w.gold{color:var(--brass)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:12vh;border-top:1px solid rgba(246,242,232,.12);padding-top:34px}
+.stat b{display:block;font:900 clamp(44px,7vw,108px)/.9 var(--disp);letter-spacing:-.04em}
+.stat b sup{font-size:.4em;color:var(--brass);vertical-align:top;margin-left:4px}
+.stat span{display:block;color:var(--mist);margin-top:12px;max-width:28ch;font-size:15px}
+@media (max-width:700px){.stats{grid-template-columns:minmax(0,1fr)}}
 </style>
-  <div>
-    <div class="table" id="table">
-      <div class="felt" aria-hidden="true"></div>
-      <div class="center" aria-hidden="true"><div class="spin">
-        <div class="f"><div class="ix tl"><b>Y</b><span>♠</span></div><div class="c">♠</div><div class="ix br"><b>Y</b><span>♠</span></div></div>
-        <div class="b"></div></div></div>
-      <div id="seats"></div>
-    </div>
-    <div class="tfoot">
-      <span class="counter" aria-live="polite"><b id="seenCount">0</b> / <span id="seenTotal">6</span> cards seen</span>
-      <button class="chipbtn" id="chipBtn"><span class="chip" aria-hidden="true"></span>Like the table? Toss a chip</button>
-      <span class="pot" id="potTxt" aria-live="polite"></span>
+<section class="statement" aria-label="About">
+  <div class="wrap">
+    <p id="stmt">I like problems where code meets capital. Trading systems that can't lose control, audio that mixes itself, and vision models that catch your bad form. The hours nobody sees are what make the trick look easy.</p>
+    <div class="stats">
+      <div class="stat"><b data-count="24">0<sup>th</sup></b><span>of 3,600+ in the Alpaca AI Trading Agents Hackathon, built solo, plus a Top 10 Builder award</span></div>
+      <div class="stat"><b data-count="95">0<sup>%</sup></b><span>less manual work from the NLP pipeline I shipped as an AI intern</span></div>
+      <div class="stat"><b data-count="88">0<sup>%</sup></b><span>real-time pose-detection accuracy in FormAI</span></div>
     </div>
   </div>
 </section>
 
+<!-- ============ WORK: 3D ring ============ -->
 <style>
-.band{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px)}
-.band h2{font:800 clamp(26px,3.4vw,40px)/1.05 var(--disp);margin:0 0 8px;letter-spacing:-.01em}
-.band .sub{color:var(--mist);margin:0 0 22px;max-width:60ch}
-.gh{background:var(--velvet-2);border:1px solid rgba(246,242,232,.07);border-radius:18px;padding:20px;overflow-x:auto}
-.gh svg{display:block}
-.gh .tot{font:600 14px var(--body);color:var(--mist);margin:10px 0 0}
-.gh .tot b{color:var(--ivory)}
-.foot{color:var(--mist-2);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:40px}
+.work{height:600vh;position:relative}
+.work .sticky{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
+.work .wrap{width:100%}
+.work h2{font:800 13px var(--disp);letter-spacing:.14em;color:var(--brass);margin:0 0 22px}
+.panels{position:relative;max-width:520px;min-height:480px}
+.panel{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.panel.on{opacity:1;transform:none;pointer-events:auto}
+.panel .rk{font:700 30px/.9 var(--idx);display:inline-flex;flex-direction:column;align-items:center;margin-bottom:14px}
+.panel .rk span{font-size:22px}
+.panel h3{font:900 clamp(38px,5vw,72px)/.95 var(--disp);letter-spacing:-.03em;margin:0 0 16px}
+.panel p{color:var(--mist);font-size:17px;margin:0 0 18px;max-width:46ch}
+.panel .win{display:inline-block;font:700 13px var(--body);color:#1d1508;background:var(--brass);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips span{font:600 13px var(--body);padding:6px 12px;border-radius:999px;border:1px solid rgba(246,242,232,.16);color:var(--ivory)}
+.wprog{display:flex;gap:8px;margin-top:8px}
+.wprog i{width:28px;height:3px;border-radius:2px;background:rgba(246,242,232,.16);transition:background .3s,width .3s}
+.wprog i.on{background:var(--brass);width:48px}
+@media (max-width:820px){.work .sticky{align-items:flex-end;padding-bottom:22px}.work h2{margin-bottom:12px}.panels{min-height:400px}.panel h3{font-size:34px;margin-bottom:10px}.panel p{font-size:14.5px;margin-bottom:12px}.panel .rk{display:none}.chips{margin-bottom:14px}.wprog{display:none}}
 </style>
-
-
-<footer class="band foot">
-  <span>© 2026 Yash Patel · Waterloo, Ontario · <a href="mailto:yashp2008@gmail.com">yashp2008@gmail.com</a></span>
-  <span>Hand-built, no frameworks. Press ← or → to deal a card.</span>
-</footer>
-</main>
-
-<style>
-.deal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(8,6,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px}
-.deal.open{display:grid}
-.dcard{position:relative;width:min(860px,100%);max-height:min(86vh,900px);background:var(--ivory);color:var(--ink);border-radius:22px;box-shadow:0 40px 90px -20px rgba(0,0,0,.9),0 0 0 2px var(--brass);display:flex;flex-direction:column;overflow:hidden;animation:dealin .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes dealin{from{transform:perspective(1200px) rotateY(-80deg) translateY(30px) scale(.85);opacity:0}}
-.dcard.swap{animation:swapin .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes swapin{from{transform:translateX(var(--from,40px)) rotate(var(--tilt,3deg));opacity:0}}
-.dhead{display:flex;align-items:center;gap:16px;padding:22px 26px 14px;border-bottom:1px solid rgba(23,20,28,.1)}
-.dix{font:700 34px/.9 var(--idx);display:flex;flex-direction:column;align-items:center;min-width:34px}
-.dix span{font-size:24px}
-.dhead h2{font:800 clamp(20px,3vw,30px)/1.1 var(--disp);margin:0;letter-spacing:-.01em}
-.dhead p{margin:4px 0 0;color:var(--ink-soft);font-size:14px}
-.dclose{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(23,20,28,.15);background:transparent;cursor:pointer;font-size:18px;flex:none;color:var(--ink)}
-.dclose:hover{background:#fff}
-.dbody{padding:22px 26px 26px;overflow-y:auto}
-.dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid rgba(23,20,28,.1);background:var(--ivory-2)}
-.dfoot button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(23,20,28,.18);background:var(--ivory);cursor:pointer;font:700 14px var(--body);color:var(--ink)}
-.dfoot button:hover{background:#fff}
-.dfoot .pg{font:700 13px var(--disp);color:var(--ink-soft)}
-.dbody p{margin:0 0 14px;max-width:68ch}
-.dbody h3{font:700 17px/1.25 var(--disp);margin:0 0 6px}
-.muted{color:var(--ink-soft)}
-.pill{display:inline-block;font:700 12px var(--body);padding:4px 10px;border-radius:999px;background:rgba(23,20,28,.07);color:var(--ink-soft);margin:0 6px 6px 0}
-.win{background:#FBE3E5;color:#8E1424}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.dhead{padding:18px 18px 12px}.dbody{padding:18px}}
-.pcard{border:1px solid rgba(23,20,28,.12);border-radius:14px;padding:16px;background:#fff;position:relative}
-.pcard h3{padding-right:34px}
-.pcard .s{position:absolute;top:13px;right:14px;font:700 18px var(--idx)}
-.pcard p{font-size:15px}
-.pcard a{font-weight:700;text-underline-offset:3px;display:inline-block;margin-top:4px}
-.job{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid rgba(23,20,28,.1)}
-.job:first-child{border-top:0;padding-top:0}
-.job ul{margin:6px 0 0;padding-left:18px}
-.job li{margin:3px 0}
-@media (max-width:640px){.job{grid-template-columns:minmax(0,1fr);gap:4px}}
-.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
-@media (max-width:640px){.sk{grid-template-columns:minmax(0,1fr)}}
-.contact a.big{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:14px;border:1px solid rgba(23,20,28,.12);background:#fff;text-decoration:none;font-weight:700;margin-bottom:10px}
-.contact a.big:hover{border-color:var(--ink)}
-.contact a.big span{color:var(--ink-soft);font-weight:600;overflow-wrap:anywhere;text-align:right}
-.trick{text-align:center}
-.trick p{margin-left:auto;margin-right:auto}
-.trow{display:flex;justify-content:center;gap:clamp(6px,1.5vw,14px);flex-wrap:wrap;margin:18px 0;min-height:120px}
-.tc{width:clamp(60px,11vw,92px);aspect-ratio:5/7;border-radius:9px;background:#fff;border:1px solid rgba(23,20,28,.15);position:relative;font-family:var(--idx);box-shadow:0 8px 18px -10px rgba(0,0,0,.4);animation:pop .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d)}
-.tc b{position:absolute;top:6px;left:8px;font-size:clamp(16px,2.4vw,22px);line-height:.9;text-align:center}
-.tc b small{display:block;font-size:.8em}
-.tc i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:clamp(26px,4.4vw,38px)}
-@keyframes pop{from{transform:translateY(16px) scale(.9);opacity:0}}
-.tbtn{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--ivory);font:700 15px var(--body);cursor:pointer}
-.reveal-txt{font:700 19px var(--disp);min-height:30px;margin-bottom:12px}
-</style>
-<div class="deal" id="deal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-  <div class="dcard" id="dcard">
-    <div class="dhead">
-      <div class="dix" id="dIx"></div>
-      <div><h2 id="dTitle"></h2><p id="dSub"></p></div>
-      <button class="dclose" id="dClose" aria-label="Close">✕</button>
-    </div>
-    <div class="dbody" id="dBody"></div>
-    <div class="dfoot">
-      <button id="dPrev" aria-label="Previous card">‹ Prev</button>
-      <span class="pg" id="dPg"></span>
-      <button id="dNext" aria-label="Next card">Next ›</button>
+<section class="work" id="work" aria-label="Selected work">
+  <div class="sticky">
+    <div class="wrap">
+      <h2>SELECTED WORK</h2>
+      <div class="panels" id="panels"></div>
+      <div class="wprog" id="wprog" aria-hidden="true"></div>
     </div>
   </div>
-</div>
+</section>
+
+<!-- ============ EXPERIENCE ============ -->
+<style>
+.exp{padding:16vh 0 10vh;background:linear-gradient(180deg,transparent,rgba(13,11,20,.92) 12%)}
+.sec-h{font:900 clamp(48px,9vw,140px)/.86 var(--disp);letter-spacing:-.045em;text-transform:uppercase;margin:0 0 6vh}
+.sec-h em{font-style:normal;-webkit-text-stroke:2px var(--ivory);color:transparent}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,4vw,60px);padding:36px 0;border-top:1px solid rgba(246,242,232,.12);position:relative}
+.job:last-child{border-bottom:1px solid rgba(246,242,232,.12)}
+.job::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--brass);transition:width .8s cubic-bezier(.16,1,.3,1)}
+.job:hover::before{width:100%}
+.job h3{font:800 clamp(24px,2.6vw,36px)/1.05 var(--disp);margin:0 0 8px;letter-spacing:-.02em}
+.job .org{color:var(--brass);font-weight:700}
+.job .when{color:var(--mist-2);font-size:14px;margin-top:6px}
+.job ul{margin:0;padding-left:18px;color:var(--mist)}
+.job li{margin:0 0 8px}
+.job li b{color:var(--ivory)}
+@media (max-width:760px){.job{grid-template-columns:minmax(0,1fr)}}
+.skills{display:flex;flex-wrap:wrap;gap:10px;margin-top:8vh}
+.skills span{font:700 clamp(15px,1.4vw,18px) var(--body);padding:10px 18px;border-radius:999px;border:1px solid rgba(246,242,232,.16);transition:background .25s,color .25s,border-color .25s}
+.skills span:hover{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
+.skills span.k{border-color:rgba(217,174,92,.5);color:var(--brass)}
+</style>
+<section class="exp" id="experience" aria-labelledby="expH">
+  <div class="wrap">
+    <h2 class="sec-h" id="expH">Where I've <em>shipped</em></h2>
+    <div class="job"><div><h3>Software Developer</h3><div class="org">Waterloo Rocketry</div><div class="when">Oct 2026 – now</div></div>
+      <ul><li>Building the team's new <b>launch app</b>, part of the Orion ground-support stack, in <b>TypeScript</b> for rocket launch operations.</li><li>Contributing to the TypeScript and <b>Go</b> codebase through pull requests and code review during its monorepo migration.</li></ul></div>
+    <div class="job"><div><h3>AI Development Intern</h3><div class="org">SEH Computer Systems</div><div class="when">Jun – Sep 2024</div></div>
+      <ul><li>Cut salary-report processing effort by <b>95%</b> with a Python NLP pipeline that turns PDFs into Excel.</li><li>Cut response times by <b>80%</b> by leading an email-urgency system that alerts staff through the Microsoft Teams API.</li><li>Automated expense logging with an <b>OpenCV</b> OCR system, and set the AI roadmap by benchmarking <b>100+</b> platforms.</li></ul></div>
+    <div class="job"><div><h3>Senior Lead</h3><div class="org">FinTech Club at Waterloo</div><div class="when">2026 – now</div></div>
+      <ul><li>Helping run Waterloo's student community for people building at the intersection of finance and software.</li></ul></div>
+    <div class="skills" aria-label="Skills">
+      <span class="k">Python</span><span class="k">TypeScript</span><span>JavaScript</span><span>Go</span><span>Java</span><span>SQL</span><span class="k">React</span><span>Node.js</span><span>Express</span><span>Flask</span><span>MongoDB</span><span class="k">Pandas</span><span>NumPy</span><span>TensorFlow</span><span>OpenCV</span><span>MediaPipe</span><span>Optuna</span><span>Librosa</span><span>Alpaca API</span><span>Git</span><span>GitHub Actions</span><span>pytest</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRICK ============ -->
+<style>
+.trick{padding:14vh 0;background:rgba(13,11,20,.92);text-align:center}
+.trick .sec-h{margin-bottom:3vh}
+.trick .lead{color:var(--mist);max-width:52ch;margin:0 auto;font-size:18px}
+.trow{display:flex;justify-content:center;gap:clamp(8px,2vw,22px);flex-wrap:wrap;margin:6vh auto 4vh;min-height:170px;perspective:900px}
+.tc{width:clamp(76px,11vw,128px);aspect-ratio:5/7;border-radius:12px;background:var(--ivory);color:var(--ink);position:relative;font-family:var(--idx);box-shadow:0 20px 40px -16px rgba(0,0,0,.8);animation:deal .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:var(--d);transition:transform .3s}
+.tc:hover{transform:translateY(-8px) rotate(-2deg)}
+.tc.red{color:var(--red)}
+.tc b{position:absolute;top:8px;left:10px;font-size:clamp(18px,2.4vw,26px);line-height:.9;text-align:center}
+.tc b small{display:block;font-size:.8em}
+.tc i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:clamp(30px,4.4vw,52px)}
+@keyframes deal{from{transform:translateY(60px) rotateX(40deg) rotate(-8deg);opacity:0}}
+.tmsg{font:800 clamp(20px,2.4vw,30px) var(--disp);min-height:40px;margin-bottom:18px;color:var(--brass)}
+.trick .after{color:var(--mist);max-width:50ch;margin:14px auto 0}
+</style>
+<section class="trick" id="trick" aria-labelledby="trickH">
+  <div class="wrap">
+    <h2 class="sec-h" id="trickH">Let me <em>read</em> your mind</h2>
+    <p class="lead" id="tlead">Look at these six cards and pick one in your head. Don't click it and don't say it. Just remember it.</p>
+    <div class="trow" id="trow"></div>
+    <div class="tmsg" id="tmsg" aria-live="polite"></div>
+    <button class="btn gold mag" id="tgo" data-cur="READ">I've got my card</button>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<style>
+.contact{padding:18vh 0 8vh;background:rgba(13,11,20,.92)}
+.contact .huge{font:900 clamp(64px,15vw,250px)/.82 var(--disp);letter-spacing:-.05em;text-transform:uppercase;margin:0}
+.contact .huge em{font-style:normal;color:var(--brass)}
+.contact p{color:var(--mist);font-size:19px;max-width:44ch;margin:5vh 0 4vh}
+.contact .row{display:flex;gap:12px;flex-wrap:wrap}
+.contact .mail{display:inline-block;font:800 clamp(20px,3vw,40px) var(--disp);letter-spacing:-.02em;text-decoration:none;margin-bottom:28px;background:linear-gradient(var(--brass),var(--brass)) 0 100%/0 3px no-repeat;transition:background-size .5s cubic-bezier(.16,1,.3,1);overflow-wrap:anywhere}
+.contact .mail:hover{background-size:100% 3px}
+footer{background:rgba(13,11,20,.92);color:var(--mist-2);font-size:14px;padding:28px 0 36px;border-top:1px solid rgba(246,242,232,.08)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="contact" id="contact" aria-labelledby="cH">
+  <div class="wrap">
+    <h2 class="huge" id="cH">Your<br><em>move.</em></h2>
+    <p>If you're hiring for Summer 2027 in software, ML or quant, I'd love to talk.</p>
+    <a class="mail" href="mailto:yashp2008@gmail.com" data-cur="MAIL">yashp2008@gmail.com</a>
+    <div class="row">
+      <a class="btn gold mag" href="Yash-Patel-Resume.pdf" target="_blank" rel="noopener" data-cur="CV">Download résumé</a>
+      <a class="btn mag" href="https://www.linkedin.com/in/yash-patel-182a8b327/" target="_blank" rel="noopener" data-cur="IN">LinkedIn</a>
+      <a class="btn mag" href="https://github.com/YashPatel2008" target="_blank" rel="noopener" data-cur="GIT">GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>© 2026 Yash Patel · Waterloo, Ontario</span><span>Hand-built with Three.js. No cards were harmed.</span></div></footer>
 
 <script>
-{
-const EMAIL="yashp2008@gmail.com", LI="https://www.linkedin.com/in/yash-patel-182a8b327/", GH="https://github.com/YashPatel2008";
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const R=s=>s==="♥"||s==="♦";
-const SUIT={"♠":"spades","♥":"hearts","♦":"diamonds","♣":"clubs"};
-
-const SECTIONS=[
- {rank:"A",suit:"♠",label:"About",title:"About me",sub:"CS + BBA · University of Waterloo · 2026 – 2031",html:`
-  <p>I'm a first-year student in Waterloo's <b>Computer Science and Business Administration</b> double degree. I like building software where engineering meets money: trading systems, fintech, and applied AI that has to be right, not just impressive.</p>
-  <p>Most of what I build starts with a question I can't stop thinking about. Can an LLM trade without being trusted with the money? Can code hear where two songs line up? Can a webcam spot bad form before it causes an injury? Those questions became JuventusAI, AI DJ and FormAI.</p>
-  <p>Off the keyboard I do sleight-of-hand card magic, which is where this site's theme comes from. Magic and engineering have more in common than you'd think: the hours nobody sees are what make the result look effortless.</p>
-  <p>I'm looking for <b>Summer 2027</b> internships in <b>software engineering, machine learning or quantitative trading</b>.</p>
-  <span class="pill">Waterloo, ON</span><span class="pill">Python · TypeScript · React</span><span class="pill">Open to Summer 2027</span>`},
- {rank:"K",suit:"♥",label:"Experience",title:"Experience",sub:"Where people depended on my code",html:`
-  <div class="job"><div class="muted">Oct 2026 – now</div><div><h3>Software Developer · Waterloo Rocketry</h3><ul>
-   <li>Building the team's new launch app, part of the Orion ground-support stack, in <b>TypeScript</b> for rocket launch operations.</li>
-   <li>Contributing to the TypeScript and <b>Go</b> codebase through pull requests and code review during its monorepo migration.</li></ul></div></div>
-  <div class="job"><div class="muted">2026 – now</div><div><h3>Senior Lead · FinTech Club at Waterloo</h3><ul><li>Helping run Waterloo's student community for people building at the intersection of finance and software.</li></ul></div></div>
-  <div class="job"><div class="muted">Jun – Sep 2024</div><div><h3>AI Development Intern · SEH Computer Systems</h3><ul>
-   <li>Cut salary-report processing effort by <b>95%</b> with a Python NLP pipeline that turns PDFs into Excel.</li>
-   <li>Cut response times by <b>80%</b> by leading an email-urgency system that alerts staff through the Microsoft Teams API.</li>
-   <li>Automated expense logging with a Python and OpenCV OCR system that writes receipts to a ledger.</li>
-   <li>Set the AI roadmap by benchmarking <b>100+</b> platforms against the company's workflow needs.</li></ul></div></div>
-`},
- {rank:"Q",suit:"♦",label:"Projects",title:"The hand I'm holding",sub:"♦ markets · ♠ AI/ML · ♣ web",html:`<div class="grid2">
-  <div class="pcard"><span class="s red">A♦</span><h3>JuventusAI</h3><span class="pill win">24th / 3,600+ · Top 10 Builder</span>
-   <p>A solo hackathon trading bot. Indicators and candlestick patterns roll up into one confluence score. An LLM (Gemma 4 31B) can veto a trade but never open one, and hard-coded risk limits size every order. Optuna tuning cut max drawdown across an SPY, NVDA, GLD and XLF portfolio.</p>
-   <span class="pill">Python</span><span class="pill">Alpaca</span><span class="pill">Optuna</span><span class="pill">Gemini SDK</span><br><a href="${GH}/JuventusAITradingBot" target="_blank" rel="noopener">View code</a></div>
-  <div class="pcard"><span class="s">K♠</span><h3>AI DJ</h3>
-   <p>Finds the moment two songs belong together. It scores tempo, key, energy and vocals, ranks 8- and 16-bar transitions, and renders an equal-power crossfaded mix, with caching so re-runs are instant.</p>
-   <span class="pill">Librosa</span><span class="pill">Demucs</span><span class="pill">MSAF</span><span class="pill">Rubber Band</span><br><a href="${GH}/AI-DJ" target="_blank" rel="noopener">View code</a></div>
-  <div class="pcard"><span class="s">Q♠</span><h3>FormAI</h3>
-   <p>A webcam fitness coach with 88% pose-detection accuracy. It tracks joint angles live, counts only full-range reps, and charts your progress in a React dashboard.</p>
-   <span class="pill">OpenCV</span><span class="pill">MediaPipe</span><span class="pill">Flask</span><span class="pill">React</span><br><a href="${GH}/FormAI" target="_blank" rel="noopener">View code</a></div>
-  <div class="pcard"><span class="s red">K♦</span><h3>Alpaca MCP Agents</h3>
-   <p>A research agent and an execution agent that trade through Alpaca's Model Context Protocol server, with CI running tests and lint on every push.</p>
-   <span class="pill">Python</span><span class="pill">MCP</span><span class="pill">GitHub Actions</span><br><a href="${GH}/TradingBotAlpacaHackathon" target="_blank" rel="noopener">View code</a></div>
-  <div class="pcard"><span class="s">J♣</span><h3>E-Commerce Store</h3>
-   <p>A full-stack store with filtering, sorting and live search, plus authentication and route-level authorization.</p>
-   <span class="pill">React</span><span class="pill">Express</span><span class="pill">MongoDB</span></div>
-  <div class="pcard"><span class="s">10♣</span><h3>Password History Tracker</h3>
-   <p>An MLH hackathon build. Accounts use bcrypt and JWT, and new passwords that are too close to old ones get rejected by edit distance.</p>
-   <span class="pill">Node</span><span class="pill">MongoDB</span><span class="pill">JWT</span><br><a href="${GH}/PasswordHistoryTracker" target="_blank" rel="noopener">View code</a></div>
-  </div>`},
- {rank:"J",suit:"♣",label:"Skills",title:"Tools I reach for",sub:"Python is home. The rest depends on the job.",html:`<div class="sk">
-  <div><h3>Languages</h3><p class="muted">Python, TypeScript, JavaScript, Java, SQL, HTML/CSS, plus Go, C# and Racket</p></div>
-  <div><h3>AI and data</h3><p class="muted">Pandas, NumPy, SciPy, TensorFlow, OpenCV, MediaPipe, Optuna, Librosa, Gemini AI Studio</p></div>
-  <div><h3>Web</h3><p class="muted">React, Node.js, Express, MongoDB Atlas, Flask, jQuery, Bootstrap</p></div>
-  <div><h3>Markets</h3><p class="muted">Alpaca Trading API, backtesting, hyperparameter search, risk guardrails</p></div>
-  <div><h3>Tooling</h3><p class="muted">Git, GitHub Actions, pytest, REST APIs, Unity, macOS and zsh</p></div></div>`},
- {rank:"10",suit:"♥",label:"A trick",title:"Let me read your mind",sub:"A real card trick. Play along honestly.",trick:true},
- {rank:"9",suit:"♦",label:"Contact",title:"Your move",sub:"If you're hiring for Summer 2027, I'd love to talk.",html:`<div class="contact">
-  <a class="big" href="mailto:${EMAIL}">Email <span>${EMAIL}</span></a>
-  <a class="big" href="${LI}" target="_blank" rel="noopener">LinkedIn <span>yash-patel-182a8b327</span></a>
-  <a class="big" href="${GH}" target="_blank" rel="noopener">GitHub <span>@YashPatel2008</span></a>
-  <a class="big" href="Yash-Patel-Resume.pdf" target="_blank" rel="noopener">Résumé <span>PDF · Nov 2026</span></a></div>`}
+/* ---------- content ---------- */
+const GH="https://github.com/YashPatel2008";
+const PROJECTS=[
+ {r:"A",s:"♦",name:"JuventusAI",tag:"Autonomous trading agent",win:"24th / 3,600+ · Top 10 Builder",body:"Indicators and candlestick patterns roll up into one confluence score. An LLM can veto a trade but never open one, and hard-coded risk limits size every order. Optuna tuning cut max drawdown across an SPY, NVDA, GLD and XLF portfolio.",stack:["Python","Alpaca","Optuna","Gemma 4"],url:GH+"/JuventusAITradingBot"},
+ {r:"K",s:"♠",name:"AI DJ",tag:"Automated mixing engine",body:"Finds the moment two songs belong together. It scores tempo, key, energy and vocals, ranks 8- and 16-bar transitions, and renders an equal-power crossfaded mix.",stack:["Python","Librosa","Demucs","MSAF"],url:GH+"/AI-DJ"},
+ {r:"Q",s:"♠",name:"FormAI",tag:"Real-time computer vision",body:"A webcam fitness coach with 88% pose-detection accuracy. It tracks joint angles live, counts only full-range reps, and charts your progress in a React dashboard.",stack:["OpenCV","MediaPipe","Flask","React"],url:GH+"/FormAI"},
+ {r:"K",s:"♦",name:"MCP Agents",tag:"Multi-agent trading system",body:"A research agent and an execution agent that trade through Alpaca's Model Context Protocol server, with CI running tests and lint on every push.",stack:["Python","MCP","GitHub Actions"],url:GH+"/TradingBotAlpacaHackathon"},
+ {r:"J",s:"♣",name:"Password Tracker",tag:"MLH hackathon build",body:"Accounts use bcrypt and JWT, and new passwords that are too close to old ones get rejected by Levenshtein edit distance.",stack:["Node","Express","MongoDB","JWT"],url:GH+"/PasswordHistoryTracker"},
+ {r:"10",s:"♣",name:"E-Commerce",tag:"Full-stack web app",body:"A store with filtering, sorting and live search, plus authentication and route-level authorization.",stack:["React","Express","MongoDB"]}
 ];
+const isRed=s=>s==="♥"||s==="♦";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+window.SITE={PROJECTS,isRed,reduce,clamp,lerp,ease,state:{hero:0,stmt:0,workIn:0,work:0,workOut:0,mx:0,my:0}};
 
-/* floating suits */
-(()=>{const box=document.getElementById("suits");if(reduce)return;const S="♠♥♦♣";
- for(let i=0;i<18;i++){const e=document.createElement("i");e.textContent=S[i%4];
-  e.style.left=(Math.random()*100)+"%";e.style.fontSize=(18+Math.random()*46)+"px";
-  e.style.animationDuration=(26+Math.random()*30)+"s";e.style.animationDelay=(-Math.random()*50)+"s";box.appendChild(e);}})();
+{
+/* panels */
+const panels=document.getElementById("panels"),wprog=document.getElementById("wprog");
+panels.innerHTML=PROJECTS.map((p,i)=>`<article class="panel${i?"":" on"}" aria-hidden="${i?"true":"false"}">
+ <div class="rk ${isRed(p.s)?"red":""}">${p.r}<span>${p.s}</span></div>
+ <h3>${p.name}</h3>${p.win?`<span class="win">${p.win}</span>`:""}
+ <p><b style="color:var(--ivory)">${p.tag}.</b> ${p.body}</p>
+ <div class="chips">${p.stack.map(x=>`<span>${x}</span>`).join("")}</div>
+ ${p.url?`<a class="btn mag" href="${p.url}" target="_blank" rel="noopener" data-cur="CODE" tabindex="${i?-1:0}">View the code</a>`:""}</article>`).join("");
+wprog.innerHTML=PROJECTS.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
+let active=0;
+window.SITE.setActive=i=>{if(i===active)return;active=i;
+ [...panels.children].forEach((el,k)=>{el.classList.toggle("on",k===i);el.setAttribute("aria-hidden",k===i?"false":"true");const a=el.querySelector("a");if(a)a.tabIndex=k===i?0:-1;});
+ [...wprog.children].forEach((el,k)=>el.classList.toggle("on",k===i));};
 
-/* sparks */
-function burst(x,y,n){n=n||16;if(reduce)return;for(let i=0;i<n;i++){const s=document.createElement("div");s.className="spark";s.style.left=x+"px";s.style.top=y+"px";document.body.appendChild(s);
- const a=Math.random()*Math.PI*2,d=40+Math.random()*80;
- s.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:600+Math.random()*400,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>s.remove();}}
+/* statement words */
+const st=document.getElementById("stmt");const goldWords=new Set(["code","capital.","trick"]);
+st.innerHTML=st.textContent.split(" ").map(w=>`<span class="w${goldWords.has(w.replace(/[^a-z.]/gi,"").toLowerCase())?" gold":""}">${w}</span>`).join(" ");
+const words=[...st.querySelectorAll(".w")];
 
-const table=document.getElementById("table"),seatsEl=document.getElementById("seats"),intro=document.getElementById("intro");
+/* counters */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const b=e.target,to=+b.dataset.count,sup=b.querySelector("sup").outerHTML,t0=performance.now();
+ const tick=now=>{const t=clamp((now-t0)/1400,0,1);b.innerHTML=Math.round(to*ease(t))+sup;if(t<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);}),{threshold:.6});
+document.querySelectorAll("[data-count]").forEach(b=>io.observe(b));
 
-/* intro force */
-(()=>{const fan=document.getElementById("fan"),msg=document.getElementById("introMsg"),row=document.getElementById("introRow");
- let seen=false;try{seen=sessionStorage.getItem("yp-intro")==="1"}catch(e){}
- const close=()=>{intro.classList.add("gone");try{sessionStorage.setItem("yp-intro","1")}catch(e){}};
- if(seen){intro.classList.add("gone");return;}
- document.getElementById("skip").onclick=close;
- const small=matchMedia("(max-width:640px)").matches,N=small?7:11,spread=small?50:80,cards=[];
- const face=`<div class="ix tl"><b>Y</b><span>♠</span></div><div class="ix br"><b>Y</b><span>♠</span></div><div class="mid"><div><b>♠</b><small>Yash Patel<br>CS + BBA, Waterloo</small></div></div>`;
- for(let i=0;i<N;i++){const b=document.createElement("button");b.className="card";b.setAttribute("aria-label",`Card ${i+1} of ${N}`);
-  b.style.setProperty("--rot",(-spread/2+spread/(N-1)*i)+"deg");
-  b.innerHTML=`<div class="in"><div class="back"></div><div class="face">${face}</div></div>`;
-  b.onmouseenter=b.onfocus=()=>{if(!fan.dataset.done)b.style.setProperty("--lift","-16px")};
-  b.onmouseleave=b.onblur=()=>{if(!fan.dataset.done)b.style.setProperty("--lift","0px")};
-  b.onclick=()=>pick(i);fan.appendChild(b);cards.push(b);}
- function pick(i){if(fan.dataset.done)return;fan.dataset.done=1;const c=cards[i];
-  cards.forEach(k=>{k.disabled=true;k.style.setProperty("--lift","0px")});
-  c.classList.add("chosen","up");c.style.zIndex=20;c.style.setProperty("--lift",small?"-30px":"-50px");
-  setTimeout(()=>{const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,22)},reduce?0:500);
-  msg.textContent="The Yash of Spades. Good choice.";
-  setTimeout(()=>{const order=cards.map((k,j)=>({k,d:Math.abs(j-i)})).filter(o=>o.k!==c).sort((a,b)=>a.d-b.d);
-   order.forEach((o,n)=>setTimeout(()=>o.k.classList.add("up"),reduce?0:n*70));
-   setTimeout(()=>{msg.textContent="Every card was the Yash of Spades. That's called a force.";
-    row.innerHTML="";const go=document.createElement("button");go.className="btn gold";go.textContent="Take a seat at the table";go.onclick=close;row.appendChild(go);go.focus();},reduce?0:order.length*70+500);},reduce?0:1100);}
- addEventListener("keydown",e=>{if(e.key==="Escape"&&!intro.classList.contains("gone"))close();});
-})();
+/* scroll state */
+const hero=document.querySelector(".hero"),stmtSec=document.querySelector(".statement"),work=document.getElementById("work"),nav=document.getElementById("nav");
+let lastY=0;
+function onScroll(){const vh=innerHeight,S=window.SITE.state,y=scrollY;
+ S.hero=clamp(y/(vh*.9),0,1);
+ const sr=stmtSec.getBoundingClientRect();S.stmt=clamp((vh-sr.top)/(sr.height+vh*.2),0,1);
+ const n=words.length,lit=Math.floor(clamp((vh*.75-st.getBoundingClientRect().top)/(st.offsetHeight+vh*.15),0,1)*n);words.forEach((w,i)=>w.classList.toggle("on",i<lit));
+ const wr=work.getBoundingClientRect();S.workIn=clamp((vh-wr.top)/vh,0,1);S.work=clamp(-wr.top/(wr.height-vh),0,1);S.workOut=clamp((vh-wr.bottom)/(vh*.6),0,1);
+ window.SITE.setActive(Math.round(S.work*(PROJECTS.length-1)));
+ nav.classList.toggle("solid",y>40);nav.classList.toggle("hide",y>lastY&&y>400);lastY=y;}
+addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();
 
-/* table seats */
-const seenSet=new Set();
-try{JSON.parse(localStorage.getItem("yp-seen")||"[]").forEach(i=>{if(i>=0&&i<SECTIONS.length)seenSet.add(i)})}catch(e){}
-SECTIONS.forEach((s,i)=>{const b=document.createElement("button");b.className="seat"+(seenSet.has(i)?" seen":"");
- b.setAttribute("aria-label",`${s.label}: the ${s.rank} of ${SUIT[s.suit]}`);
- b.innerHTML=`<span class="mini ${R(s.suit)?"red":""}" style="--d:${-i*.55}s"><b>${s.rank}</b><i>${s.suit}</i></span><span class="lbl">${s.label}</span>`;
- b.onclick=()=>{const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3);open(i)};seatsEl.appendChild(b);});
-function layout(){const w=table.clientWidth,rad=w*0.4;[...seatsEl.children].forEach((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/SECTIONS.length;
- b.style.left=(w/2+Math.cos(a)*rad)+"px";b.style.top=(w/2+Math.sin(a)*rad)+"px";});}
-const tableObs=new ResizeObserver(layout);tableObs.observe(table);layout();
-document.getElementById("seenCount").textContent=seenSet.size;document.getElementById("seenTotal").textContent=SECTIONS.length;
+/* cursor + magnetic */
+const cur=document.getElementById("cur"),ring=document.getElementById("curRing"),dot=document.getElementById("curDot");
+const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+let cx=innerWidth/2,cy=innerHeight/2,rx=cx,ry=cy;
+addEventListener("pointermove",e=>{cx=e.clientX;cy=e.clientY;window.SITE.state.mx=e.clientX/innerWidth*2-1;window.SITE.state.my=-(e.clientY/innerHeight*2-1);});
+if(fine){document.body.classList.add("has-cur");
+ (function loop(){rx=lerp(rx,cx,.18);ry=lerp(ry,cy,.18);ring.style.transform=`translate(${rx}px,${ry}px)`;dot.style.transform=`translate(${cx}px,${cy}px)`;requestAnimationFrame(loop)})();
+ document.addEventListener("pointerover",e=>{const t=e.target.closest("[data-cur]");if(t){cur.classList.add("big");ring.textContent=t.dataset.cur;}});
+ document.addEventListener("pointerout",e=>{const t=e.target.closest("[data-cur]");if(t&&!t.contains(e.relatedTarget)){cur.classList.remove("big");ring.textContent="";}});
+ window.SITE.cursorLabel=l=>{if(l){cur.classList.add("big");ring.textContent=l}else if(!document.querySelector("[data-cur]:hover")){cur.classList.remove("big");ring.textContent=""}};
+ if(!reduce)document.addEventListener("pointermove",e=>{document.querySelectorAll(".mag").forEach(m=>{const r=m.getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+r.height/2,dx=e.clientX-mx,dy=e.clientY-my,d=Math.hypot(dx,dy);
+  m.style.transform=d<90?`translate(${dx*.25}px,${dy*.3}px)`:"";});});
+}else window.SITE.cursorLabel=()=>{};
 
-const nav=document.getElementById("topnav");SECTIONS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.label;b.onclick=()=>open(i);nav.appendChild(b);});
-document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>open(+b.dataset.open));
+/* the trick: all six cards are replaced, so "yours" always vanishes */
+const tc=(r,s,d)=>`<div class="tc ${isRed(s)?"red":""}" style="--d:${d}s"><b>${r}<small>${s}</small></b><i>${s}</i></div>`;
+const trow=document.getElementById("trow"),tmsg=document.getElementById("tmsg"),tgo=document.getElementById("tgo"),tlead=document.getElementById("tlead");
+const A=[["K","♠"],["Q","♥"],["J","♦"],["K","♣"],["Q","♦"],["J","♥"]],B=[["K","♥"],["Q","♠"],["J","♣"],["K","♦"],["Q","♣"]];
+function resetTrick(){trow.innerHTML=A.map((c,i)=>tc(c[0],c[1],i*.07)).join("");tmsg.textContent="";tgo.textContent="I've got my card";tgo.dataset.state="";tlead.textContent="Look at these six cards and pick one in your head. Don't click it and don't say it. Just remember it.";}
+resetTrick();
+tgo.onclick=()=>{if(tgo.dataset.state==="done"){resetTrick();return;}
+ if(tgo.dataset.state==="busy")return;tgo.dataset.state="busy";tmsg.textContent="Concentrate on it…";trow.style.transition="opacity .5s,transform .5s";trow.style.opacity="0";trow.style.transform="scale(.94)";
+ setTimeout(()=>{trow.innerHTML=B.map((c,i)=>tc(c[0],c[1],i*.08)).join("");trow.style.opacity="1";trow.style.transform="none";
+  tmsg.textContent="I took your card. It's gone.";tlead.textContent="Here are the cards I left behind. A magician never tells how, but compare all six, not just yours.";
+  tgo.textContent="Do it again";tgo.dataset.state="done";},reduce?0:1300);};
 
-/* dealt card viewer */
-const deal=document.getElementById("deal"),dcard=document.getElementById("dcard"),dBody=document.getElementById("dBody"),dIx=document.getElementById("dIx");
-let cur=-1,lastFocus=null;
-function render(i,dir){const s=SECTIONS[i];cur=i;
- dIx.className="dix"+(R(s.suit)?" red":"");dIx.innerHTML=`${s.rank}<span>${s.suit}</span>`;
- document.getElementById("dTitle").textContent=s.title;document.getElementById("dSub").textContent=s.sub;
- document.getElementById("dPg").textContent=`${i+1} / ${SECTIONS.length}`;
- if(s.trick)renderTrick();else dBody.innerHTML=s.html;dBody.scrollTop=0;
- if(dir){dcard.classList.remove("swap");void dcard.offsetWidth;dcard.style.setProperty("--from",dir>0?"60px":"-60px");dcard.style.setProperty("--tilt",dir>0?"3deg":"-3deg");dcard.classList.add("swap");}
- if(!seenSet.has(i)){seenSet.add(i);try{localStorage.setItem("yp-seen",JSON.stringify([...seenSet]))}catch(e){}
-  seatsEl.children[i].classList.add("seen");document.getElementById("seenCount").textContent=seenSet.size;}}
-function open(i){if(cur<0)lastFocus=document.activeElement;deal.classList.add("open");dcard.classList.remove("swap");dcard.style.animation="none";void dcard.offsetWidth;dcard.style.animation="";render(i);document.getElementById("dClose").focus();document.body.style.overflow="hidden";}
-function shut(){deal.classList.remove("open");document.body.style.overflow="";cur=-1;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
-function step(d){render((cur+d+SECTIONS.length)%SECTIONS.length,d);}
-document.getElementById("dClose").onclick=shut;document.getElementById("dPrev").onclick=()=>step(-1);document.getElementById("dNext").onclick=()=>step(1);
-deal.addEventListener("click",e=>{if(e.target===deal)shut();});
-addEventListener("keydown",e=>{if(!intro.classList.contains("gone"))return;
- if(cur>=0){if(e.key==="Escape")shut();else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);
-  else if(e.key==="Tab"){const f=[...dcard.querySelectorAll("button:not([disabled]),a[href]")];if(!f.length)return;const a=f[0],z=f[f.length-1];
-   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}}
- else if((e.key==="ArrowRight"||e.key==="ArrowLeft")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){open(e.key==="ArrowRight"?0:SECTIONS.length-1);}});
-
-/* the trick: every one of the six cards is swapped, so "yours" always vanishes */
-function tcard(r,s,d){return `<div class="tc ${R(s)?"red":""}" style="--d:${d}s"><b>${r}<small>${s}</small></b><i>${s}</i></div>`;}
-function renderTrick(){
- const A=[["K","♠"],["Q","♥"],["J","♦"],["K","♣"],["Q","♦"],["J","♥"]];
- dBody.innerHTML=`<div class="trick"><p>Look at these six cards and <b>pick one in your head</b>. Don't click it and don't say it. Just remember it.</p>
-  <div class="trow" id="trow">${A.map((c,i)=>tcard(c[0],c[1],i*.06)).join("")}</div>
-  <div class="reveal-txt" id="tmsg" aria-live="polite"></div>
-  <button class="tbtn" id="tgo">I've got my card</button></div>`;
- document.getElementById("tgo").onclick=function(){const row=document.getElementById("trow"),m=document.getElementById("tmsg"),btn=this;
-  btn.disabled=true;m.textContent="Concentrate on it…";row.style.transition="opacity .5s, transform .5s";row.style.opacity="0";row.style.transform="scale(.94)";
-  setTimeout(()=>{const B=[["K","♥"],["Q","♠"],["J","♣"],["K","♦"],["Q","♣"]];
-   row.innerHTML=B.map((c,i)=>tcard(c[0],c[1],i*.07)).join("");row.style.opacity="1";row.style.transform="none";
-   m.textContent="I took your card. It's gone.";const ins=dBody.querySelector(".trick p");if(ins)ins.textContent="Here are the cards I left behind.";const r=row.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26);
-   btn.disabled=false;btn.textContent="How?!";btn.focus();btn.onclick=()=>{const p=document.createElement("p");p.className="muted";
-    p.textContent="A magician never tells. Hint: compare all six cards, not just yours. If you liked that, imagine what I can do with your codebase.";btn.replaceWith(p);};},reduce?0:1300);};}
-
-/* chip toss */
-(()=>{const btn=document.getElementById("chipBtn"),pot=document.getElementById("potTxt");let n=0;try{n=+localStorage.getItem("yp-chips")||0}catch(e){}
- const show=()=>{pot.textContent=n?`You've tossed ${n} chip${n>1?"s":""} into the pot. Thanks!`:"";};show();
- btn.onclick=()=>{n++;try{localStorage.setItem("yp-chips",n)}catch(e){}show();const r=btn.getBoundingClientRect(),t=table.getBoundingClientRect();
-  if(reduce)return;const c=document.createElement("div");c.className="chip";
-  c.style.cssText=`position:fixed;left:${r.left+5}px;top:${r.top+5}px;z-index:80;pointer-events:none;background:${["#D3263B","#2F6BE0","#22A06B","#D9AE5C","#17141C"][n%5]}`;document.body.appendChild(c);
-  const dx=t.left+t.width/2-r.left-21,dy=t.top+t.height/2-r.top-21;
-  c.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx/2}px,${dy/2-90}px) rotate(360deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.6)`,opacity:.2}],{duration:850,easing:"cubic-bezier(.3,.6,.3,1)"}).onfinish=()=>{c.remove();burst(t.left+t.width/2,t.top+t.height/2,12);};};})();
-
-
+/* preloader */
+const pre=document.getElementById("pre"),preN=document.getElementById("preN"),preBar=document.getElementById("preBar");
+let shown=0,target=30;window.SITE.loaded=p=>{target=Math.max(target,p)};
+document.fonts&&document.fonts.ready.then(()=>window.SITE.loaded(70));
+setTimeout(()=>window.SITE.loaded(100),reduce?0:2600);
+(function pl(){shown=lerp(shown,target,.08);if(target-shown<.6)shown=target;preN.textContent=Math.round(shown);preBar.style.width=shown+"%";
+ if(shown>=100){pre.classList.add("done");document.body.classList.add("ready");setTimeout(()=>pre.remove(),1200);return;}requestAnimationFrame(pl)})();
 }
+</script>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const {PROJECTS,isRed,reduce,clamp,lerp,ease,state:S}=window.SITE;
+const canvas=document.getElementById("gl");
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(e){window.SITE.loaded(100);document.getElementById("pick").hidden=true;throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,9);
+const W=1,H=1.4,TW=512,TH=716;
+await (document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):null);
+await Promise.all(["800 40px Unbounded","700 40px 'Bodoni Moda'","600 20px Manrope"].map(f=>document.fonts?document.fonts.load(f).catch(()=>0):0));
+
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function tex(draw){const cv=document.createElement("canvas");cv.width=TW;cv.height=TH;const c=cv.getContext("2d");draw(c);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+const backTex=tex(c=>{rr(c,0,0,TW,TH,36);c.fillStyle="#F6F2E8";c.fill();
+ rr(c,22,22,TW-44,TH-44,22);const g=c.createLinearGradient(0,0,TW,TH);g.addColorStop(0,"#26357A");g.addColorStop(1,"#111838");c.fillStyle=g;c.fill();c.save();c.clip();
+ c.strokeStyle="rgba(246,242,232,.16)";c.lineWidth=2;for(let i=-TH;i<TW+TH;i+=22){c.beginPath();c.moveTo(i,0);c.lineTo(i+TH,TH);c.stroke();c.beginPath();c.moveTo(i,TH);c.lineTo(i+TH,0);c.stroke();}c.restore();
+ rr(c,40,40,TW-80,TH-80,14);c.strokeStyle="rgba(217,174,92,.9)";c.lineWidth=3;c.stroke();
+ c.beginPath();c.arc(TW/2,TH/2,62,0,Math.PI*2);c.fillStyle="#D9AE5C";c.fill();c.fillStyle="#111838";c.font="700 70px 'Bodoni Moda',Georgia,serif";c.textAlign="center";c.textBaseline="middle";c.fillText("♠",TW/2,TH/2+4);});
+function faceTex(rank,suit,title,sub,gold){return tex(c=>{rr(c,0,0,TW,TH,36);c.fillStyle="#F6F2E8";c.fill();if(gold){rr(c,4,4,TW-8,TH-8,32);c.strokeStyle="#D9AE5C";c.lineWidth=8;c.stroke();}
+ const col=isRed(suit)?"#D3263B":"#17141C";c.fillStyle=col;c.textAlign="center";
+ const corner=()=>{c.font="700 76px 'Bodoni Moda',Georgia,serif";c.textBaseline="alphabetic";c.fillText(rank,62,98);c.font="700 56px 'Bodoni Moda',Georgia,serif";c.fillText(suit,62,156);};
+ corner();c.save();c.translate(TW,TH);c.rotate(Math.PI);corner();c.restore();
+ c.textBaseline="middle";c.font=`700 ${title?170:230}px 'Bodoni Moda',Georgia,serif`;c.fillText(suit,TW/2,title?TH/2-70:TH/2);
+ if(title){c.fillStyle="#17141C";let fs=54;c.font=`800 ${fs}px Unbounded,sans-serif`;while(c.measureText(title).width>TW-120&&fs>28){fs-=2;c.font=`800 ${fs}px Unbounded,sans-serif`;}
+  c.fillText(title,TW/2,TH/2+90);if(sub){c.font="600 24px Manrope,sans-serif";c.fillStyle="#5B5466";c.fillText(sub,TW/2,TH/2+146);}}});}
+
+const geo=new THREE.PlaneGeometry(W,H);
+function makeCard(front){const g=new THREE.Group();
+ const mb=new THREE.MeshBasicMaterial({map:backTex,transparent:true,alphaTest:.02,side:THREE.FrontSide});
+ const mf=new THREE.MeshBasicMaterial({map:front,transparent:true,alphaTest:.02,side:THREE.FrontSide});
+ const b=new THREE.Mesh(geo,mb),f=new THREE.Mesh(geo,mf);f.rotation.y=Math.PI;b.position.z=.001;g.add(b,f);g.userData={mats:[mb,mf]};return g;}
+const setOpacity=(g,o)=>{g.userData.mats.forEach(m=>{m.opacity=o});g.visible=o>.01;};
+
+/* hero deck: every face is the Yash of Spades (a force) */
+const forceTex=faceTex("Y","♠","Yash Patel","CS + BBA · Waterloo",true);
+const N=innerWidth<820?9:13,deck=new THREE.Group();scene.add(deck);
+const cards=[];let rnd=7;const rand=()=>((rnd=(rnd*16807)%2147483647)/2147483647);
+for(let i=0;i<N;i++){const c=makeCard(forceTex);deck.add(c);
+ cards.push({g:c,i,flip:0,flipT:0,lift:0,liftT:0,sx:(rand()*2-1)*5.5,sy:(rand()*2-1)*3,sz:-rand()*4-.5,srx:(rand()-.5)*2,sry:(rand()-.5)*3,srz:(rand()-.5)*2,sp:.2+rand()*.4});}
+
+/* project ring */
+const ring=new THREE.Group();scene.add(ring);
+const pcards=PROJECTS.map((p,i)=>{const c=makeCard(faceTex(p.r,p.s,p.name,p.tag,i===0));c.rotation.y=Math.PI;const w=new THREE.Group();w.add(c);ring.add(w);return w;});
+
+/* layout */
+let mobile=false;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();mobile=w<820;}
+addEventListener("resize",resize);resize();
+
+/* picking */
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(-9,-9);let hovered=-1,picked=-1;
+const pickT=document.getElementById("pickT"),pickS=document.getElementById("pickS"),pickBtn=document.getElementById("pickBtn");
+addEventListener("pointermove",e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight*2-1);});
+function pick(i){if(picked>=0||S.hero>.3)return;picked=i;cards[i].flipT=1;cards[i].liftT=1;
+ pickT.textContent="THE YASH OF SPADES";pickS.textContent="Good choice. Now watch the rest of the deck.";pickBtn.hidden=true;
+ const order=cards.filter(c=>c.i!==i).sort((a,b)=>Math.abs(a.i-i)-Math.abs(b.i-i));
+ order.forEach((c,n)=>setTimeout(()=>{c.flipT=1},reduce?0:900+n*80));
+ setTimeout(()=>{pickT.textContent="EVERY CARD WAS YOURS";pickS.textContent="That's called a force. Scroll to see what else I can do.";},reduce?0:900+order.length*80+400);}
+function hitAt(x,y){if(S.hero>.2||picked>=0)return -1;const v=new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight*2-1));ray.setFromCamera(v,camera);
+ const hs=ray.intersectObjects(deck.children,true);if(!hs.length)return -1;let o=hs[0].object;while(o.parent!==deck)o=o.parent;return deck.children.indexOf(o);}
+addEventListener("click",e=>{if(e.target.closest("a,button,input"))return;const i=hitAt(e.clientX,e.clientY);if(i>=0)pick(i);});
+pickBtn.onclick=()=>pick(Math.floor(N/2));
+
+/* render loop */
+const tmp=new THREE.Vector3();let t0=performance.now(),sm={hero:0,stmt:0,workIn:0,work:0,workOut:0,mx:0,my:0};
+window.SITE.loaded(90);
+function frame(now){const time=(now-t0)/1000;
+ for(const k in sm)sm[k]=reduce?S[k]:lerp(sm[k],S[k],k==="work"?.07:.09);
+ /* deck */
+ const h=ease(clamp(sm.hero*1.1,0,1)),fade=1-clamp(sm.workIn*1.4,0,1);
+ const dx=mobile?0:2.35,dy=mobile?-1.62:-.15,sc=mobile?.5:1;
+ deck.position.set(dx*(1-h)+0,dy*(1-h),0);deck.scale.setScalar(lerp(sc,mobile?.9:1,h));
+ deck.rotation.x=lerp(-sm.my*.18,0,h);deck.rotation.y=lerp(sm.mx*.28,0,h);
+{ray.setFromCamera(ptr,camera);const hits=h<.2&&picked<0?ray.intersectObjects(deck.children,true):[];
+  let hi=-1;if(hits.length){let o=hits[0].object;while(o.parent!==deck)o=o.parent;hi=deck.children.indexOf(o);}
+  if(hi!==hovered){hovered=hi;window.SITE.cursorLabel(hi>=0?"PICK":"");}}
+ cards.forEach(c=>{const a=lerp(-.62,.62,c.i/(N-1));
+  c.liftT=(c.i===hovered&&picked<0)||c.i===picked?1:0;c.lift=lerp(c.lift,c.liftT,.15);c.flip=reduce?c.flipT:lerp(c.flip,c.flipT,.08);
+  const R=2.4,fx=Math.sin(a)*R,fy=Math.cos(a)*R-2.4+c.lift*.35+(c.i===picked?.25:0),fz=c.i*.012+c.lift*.3;
+  const drift=time*c.sp;
+  const sx=c.sx+Math.sin(drift+c.i)*.25,sy=c.sy+Math.cos(drift*.8+c.i)*.25,sz=c.sz;
+  c.g.position.set(lerp(fx,sx,h),lerp(fy,sy,h),lerp(fz,sz,h));
+  c.g.rotation.set(lerp(0,c.srx+drift*.3,h),lerp(0,c.sry+drift*.5,h)+c.flip*Math.PI,lerp(-a,c.srz,h));
+  setOpacity(c.g,lerp(1,.32,h)*fade);});
+ /* ring */
+ const n=PROJECTS.length,idx=sm.work*(n-1),f=Math.floor(idx),tt=idx-f,te=ease(clamp((tt-.2)/.6,0,1));
+ const rot=(f+te)*2*Math.PI/n,inA=ease(clamp(sm.workIn,0,1)),outA=ease(sm.workOut);
+ ring.position.set(mobile?0:2.1,(mobile?1.6:0)+(1-inA)*-3+outA*3,mobile?-1:-.4);ring.scale.setScalar(mobile?.6:1);
+ ring.rotation.x=-sm.my*.08;ring.rotation.z=sm.mx*.04;
+ pcards.forEach((w,i)=>{const th=i*2*Math.PI/n-rot,Rr=2.3;w.position.set(Math.sin(th)*Rr,Math.sin(time*.8+i)*.05,Math.cos(th)*Rr);w.rotation.y=th;
+  const front=(Math.cos(th)+1)/2;setOpacity(w.children[0],(.25+.75*front)*inA*(1-outA));w.scale.setScalar(.92+.18*Math.pow(front,6));});
+ renderer.render(scene,camera);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
