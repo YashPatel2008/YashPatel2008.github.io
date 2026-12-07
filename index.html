@@ -204,11 +204,7 @@ button{font:inherit;color:inherit}
 .gh .tot b{color:var(--ivory)}
 .foot{color:var(--mist-2);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;padding-bottom:40px}
 </style>
-<section class="band" id="activity" aria-labelledby="actH">
-  <h2 id="actH">Always building</h2>
-  <p class="sub">My GitHub contributions over the past year, one square per day.</p>
-  <div class="gh" id="gh"><p class="tot">Loading activity…</p></div>
-</section>
+
 
 <footer class="band foot">
   <span>© 2026 Yash Patel · Waterloo, Ontario · <a href="mailto:yashp2008@gmail.com">yashp2008@gmail.com</a></span>
@@ -449,18 +445,7 @@ function renderTrick(){
   const dx=t.left+t.width/2-r.left-21,dy=t.top+t.height/2-r.top-21;
   c.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${dx/2}px,${dy/2-90}px) rotate(360deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(720deg) scale(.6)`,opacity:.2}],{duration:850,easing:"cubic-bezier(.3,.6,.3,1)"}).onfinish=()=>{c.remove();burst(t.left+t.width/2,t.top+t.height/2,12);};};})();
 
-/* GitHub contributions */
-(async()=>{const box=document.getElementById("gh");
- try{const r=await fetch("https://github-contributions-api.jogruber.de/v4/YashPatel2008?y=last");if(!r.ok)throw 0;const d=await r.json();
-  const days=d.contributions||[];if(!days.length)throw 0;const total=days.reduce((a,c)=>a+(+c.count||0),0);
-  const cols=["rgba(246,242,232,.07)","#5B3B1E","#9A6B2C","#D9AE5C","#F3D68E"];
-  const first=new Date(days[0].date+"T00:00:00").getDay(),cell=12,gap=3,weeks=Math.ceil((days.length+first)/7);
-  let svg=`<svg width="${weeks*(cell+gap)}" height="${7*(cell+gap)}" role="img" aria-label="${total} contributions in the last year">`;
-  days.forEach((c,k)=>{const idx=k+first,x=Math.floor(idx/7)*(cell+gap),y=(idx%7)*(cell+gap);
-   const t=String(c.date+": "+c.count+" contributions").replace(/[<>&"']/g,"");
-   svg+=`<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${cols[Math.min(4,Math.max(0,c.level|0))]}"><title>${t}</title></rect>`;});
-  box.innerHTML=svg+`</svg><p class="tot"><b>${total.toLocaleString()}</b> contributions in the last year · <a href="${GH}" target="_blank" rel="noopener">see the code</a></p>`;}
- catch(e){box.innerHTML=`<p class="tot">See what I'm building on <a href="${GH}" target="_blank" rel="noopener">GitHub</a>.</p>`;}})();
+
 }
 </script>
 </body>
