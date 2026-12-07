@@ -371,8 +371,9 @@ const pre=document.getElementById("pre"),preN=document.getElementById("preN"),pr
 let shown=0,target=30;window.SITE.loaded=p=>{target=Math.max(target,p)};
 document.fonts&&document.fonts.ready.then(()=>window.SITE.loaded(70));
 setTimeout(()=>window.SITE.loaded(100),reduce?0:2600);
-(function pl(){shown=lerp(shown,target,.08);if(target-shown<.6)shown=target;preN.textContent=Math.round(shown);preBar.style.width=shown+"%";
- if(shown>=100){pre.classList.add("done");document.body.classList.add("ready");setTimeout(()=>pre.remove(),1200);return;}requestAnimationFrame(pl)})();
+let finished=false;const finish=()=>{if(finished)return;finished=true;clearInterval(pt);preN.textContent="100";preBar.style.width="100%";pre.classList.add("done");document.body.classList.add("ready");setTimeout(()=>pre.remove(),1200);};
+const pt=setInterval(()=>{shown=lerp(shown,target,.1);if(target-shown<.6)shown=target;preN.textContent=Math.round(shown);preBar.style.width=shown+"%";if(shown>=100)finish();},16);
+setTimeout(finish,reduce?0:4000);
 }
 </script>
 
